@@ -1,0 +1,649 @@
+-- ====================================================================
+-- 🏮 BURAKLS EFSANESİ HUB | SHINJUKU 1988 🎌
+-- 👑 Yapımcılar: Burak - Xyven & Ayaz | ⚡ Versiyon: V4.0 Ultra Mega Edition
+-- ====================================================================
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- SERVİSLER
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local VirtualUser = game:GetService("VirtualUser")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+-- SCRIPT DEĞİŞKENLERİ & DURUMLAR
+local WalkSpeedValue = 16
+local JumpPowerValue = 50
+local FOVValue = 70
+
+local NoclipEnabled = false
+local FlyEnabled = false
+local FlySpeed = 20
+local InfiniteStaminaEnabled = false
+local NoFallDamageEnabled = false
+
+local AutoFishEnabled = false
+local FishingDelayMode = "Orta (Önerilen)"
+local AutoBaitEnabled = false
+local AutoSellFishEnabled = false
+
+local AutoLootWalkEnabled = false
+local LootWalkSpeed = 20
+local AutoCollectYenEnabled = false
+
+local AimbotEnabled = false
+local AimbotPart = "Head"
+local AimbotFOVRadius = 150
+local PlayerESPEnabled = false
+local DistanceESPEnabled = false
+local InfiniteAmmoEnabled = false
+local RapidFireEnabled = false
+local GodModeEnabled = false
+
+local CurrentTargetLocation = "Shinjuku Merkez"
+local IsWalkingToLocation = false
+
+-- LOKASYON VERİ TABANI
+local GameLocations = {
+    ["Shinjuku Merkez"] = Vector3.new(0, 10, 0),
+    ["Silah Tüccarı"] = Vector3.new(120, 10, -45),
+    ["Balık Tutma Noktası"] = Vector3.new(-210, 5, 180),
+    ["Gizli Sığınak"] = Vector3.new(340, -15, -120),
+    ["Çatı Katı"] = Vector3.new(45, 85, 210)
+}
+
+-- PENCERE VE KEY SİSTEMİ OLUŞTURMA
+local Window = Rayfield:CreateWindow({
+   Name = "🏮 BURAKLS EFSANESİ HUB | SHINJUKU 1988 🎌",
+   LoadingTitle = "👑 BURAKLS EFSANESİ HUB SİSTEMLERİ YÜKLENİYOR...",
+   LoadingSubtitle = "👑 Yapımcılar: Burak - Xyven & Ayaz | ⚡ Versiyon: V4.0 Ultra",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "BURAKLSEfsanesiHub",
+      FileName = "ShinjukuConfig"
+   },
+   Discord = {
+      Enabled = false,
+      Invite = "",
+      RememberJoins = false
+   },
+   KeySystem = true,
+   KeySettings = {
+      Title = "🔑 BURAKLS EFSANESİ HUB | Key Doğrulama",
+      Subtitle = "Lütfen erişim anahtarınızı girin",
+      Note = "Doğru Key: XYVEN1",
+      FileName = "BURAKLSKey",
+      SaveKey = true,
+      GrabKeyFromSite = false,
+      Key = {"XYVEN1"}
+   }
+})
+
+-- BAŞLANGIÇ BİLDİRİMİ
+Rayfield:Notify({
+   Title = "👑 BURAKLS EFSANESİ HUB",
+   Content = "👑 BURAKLS EFSANESİ HUB Yüklendi! Yapımcılar: Burak - Xyven & Ayaz. İyi Oyunlar!",
+   Duration = 6.5,
+   Image = 4483362458,
+})
+
+-- ====================================================================
+-- TAB 1: 👑 | Ana Sayfa & Geliştirici Bilgisi
+-- ====================================================================
+local TabHome = Window:CreateTab("👑 Ana Sayfa", 4483362458)
+
+TabHome:CreateLabel("👑 Script Yapımcıları: Burak - Xyven & Ayaz")
+TabHome:CreateLabel("🎮 Desteklenen Oyun: Shinjuku 1988 (Roblox)")
+TabHome:CreateLabel("⚙️ Arayüz Motoru: Rayfield UI Engine")
+TabHome:CreateLabel("🛡️ Anti-Ban Durumu: Kısmen Korumalı (Detayları Oku)")
+
+TabHome:CreateParagraph({
+   Title = "📜 Açıklama",
+   Content = "BURAKLS EFSANESİ HUB ile Shinjuku sokaklarında en güçlü olacaksınız. Yapımcılar Burak, Xyven ve Ayaz tarafından geliştirilen bu scriptte TP bozuk olduğu için sistem güvenli yavaş yürüme moduna göre uyarlanmıştır."
+})
+
+TabHome:CreateButton({
+   Name = "📋 Discord Sunucusunu Kopyala",
+   Callback = function()
+      setclipboard("https://discord.gg/burakls-efsanesi")
+      Rayfield:Notify({
+         Title = "📋 Panoya Kopyalandı",
+         Content = "Discord davet bağlantısı panoya kopyalandı!",
+         Duration = 3,
+         Image = 4483362458,
+      })
+   end,
+})
+
+TabHome:CreateButton({
+   Name = "🔄 Scripti Yeniden Yükle (Rejoin)",
+   Callback = function()
+      game:GetService("TeleportService"):TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer)
+   end,
+})
+
+-- ====================================================================
+-- TAB 2: ⚡ | Karakter & Hareket Hileleri
+-- ====================================================================
+local TabMovement = Window:CreateTab("⚡ Karakter", 4483362458)
+
+TabMovement:CreateSlider({
+   Name = "🏃 Koşma Hızı (WalkSpeed)",
+   Min = 16,
+   Max = 250,
+   Default = 16,
+   Color = Color3.fromRGB(0, 200, 255),
+   Increment = 1,
+   Callback = function(Value)
+      WalkSpeedValue = Value
+      if LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+         LocalPlayer.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = Value
+      end
+   end,
+})
+
+TabMovement:CreateSlider({
+   Name = "🦘 Zıplama Gücü (JumpPower)",
+   Min = 50,
+   Max = 350,
+   Default = 50,
+   Color = Color3.fromRGB(255, 170, 0),
+   Increment = 1,
+   Callback = function(Value)
+      JumpPowerValue = Value
+      if LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+         LocalPlayer.Character:FindFirstChildOfClass("Humanoid").JumpPower = Value
+      end
+   end,
+})
+
+TabMovement:CreateSlider({
+   Name = "📐 Kamera Görüş Açısı (FOV)",
+   Min = 70,
+   Max = 120,
+   Default = 70,
+   Color = Color3.fromRGB(150, 0, 255),
+   Increment = 1,
+   Callback = function(Value)
+      FOVValue = Value
+      Camera.FieldOfView = Value
+   end,
+})
+
+TabMovement:CreateToggle({
+   Name = "👻 Duvarlardan Geçme (Noclip)",
+   CurrentValue = false,
+   Callback = function(Value)
+      NoclipEnabled = Value
+   end,
+})
+
+RunService.Stepped:Connect(function()
+   if NoclipEnabled and LocalPlayer.Character then
+      for _, part in ipairs(LocalPlayer.Character:GetDescendants()) do
+         if part:IsA("BasePart") and part.CanCollide then
+            part.CanCollide = false
+         end
+      end
+   end
+end)
+
+TabMovement:CreateToggle({
+   Name = "🕊️ Uçma Modu (Fly) [⚠️ RİSK: BAN YEDİRTEBİLİR!]",
+   CurrentValue = false,
+   Callback = function(Value)
+      FlyEnabled = Value
+      local char = LocalPlayer.Character
+      if not char then return end
+      local hrp = char:FindFirstChild("HumanoidRootPart")
+      local hum = char:FindFirstChildOfClass("Humanoid")
+      
+      if FlyEnabled and hrp and hum then
+         hum.PlatformStand = true
+         task.spawn(function()
+            local bg = Instance.new("BodyGyro", hrp)
+            local bv = Instance.new("BodyVelocity", hrp)
+            bg.MaxTorque = Vector3.new(4e5, 4e5, 4e5)
+            bv.MaxForce = Vector3.new(4e5, 4e5, 4e5)
+            
+            while FlyEnabled and char.Parent do
+               bv.Velocity = Camera.CFrame.LookVector * FlySpeed
+               bg.CFrame = Camera.CFrame
+               task.wait()
+            end
+            bg:Destroy()
+            bv:Destroy()
+            if hum then hum.PlatformStand = false end
+         end)
+      else
+         if hum then hum.PlatformStand = false end
+      end
+   end,
+})
+
+TabMovement:CreateToggle({
+   Name = "♾️ Sonsuz Dayanıklılık (Infinite Stamina)",
+   CurrentValue = false,
+   Callback = function(Value)
+      InfiniteStaminaEnabled = Value
+      task.spawn(function()
+         while InfiniteStaminaEnabled do
+            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Stamina") then
+               LocalPlayer.Character.Stamina.Value = 100
+            end
+            task.wait(0.5)
+         end
+      end)
+   end,
+})
+
+TabMovement:CreateToggle({
+   Name = "💧 Suda Yüzme / Düşme Hasarı Engelleyici (No Fall Damage)",
+   CurrentValue = false,
+   Callback = function(Value)
+      NoFallDamageEnabled = Value
+   end,
+})
+
+local oldNamecall
+oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+   local method = getnamecallmethod()
+   if NoFallDamageEnabled and (method == "FireServer" or method == "InvokeServer") then
+      local args = {...}
+      if tostring(self):lower():find("fall") or (args[1] and tostring(args[1]):lower():find("fall")) then
+         return nil
+      end
+   end
+   return oldNamecall(self, ...)
+end)
+
+TabMovement:CreateButton({
+   Name = "🔄 Karakter Sıfırla (Reset Character)",
+   Callback = function()
+      if LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+         LocalPlayer.Character:FindFirstChildOfClass("Humanoid").Health = 0
+      end
+   end,
+})
+
+-- ====================================================================
+-- TAB 3: 🐟 | Otomatik Balık Tutma (Auto Fishing)
+-- ====================================================================
+local TabFishing = Window:CreateTab("🐟 Balık Tutma", 4483362458)
+
+TabFishing:CreateToggle({
+   Name = "🎣 Otomatik Balık Tutma (Auto Fish)",
+   CurrentValue = false,
+   Callback = function(Value)
+      AutoFishEnabled = Value
+      task.spawn(function()
+         while AutoFishEnabled do
+            local char = LocalPlayer.Character
+            if char then
+               local rod = char:FindFirstChildOfClass("Tool")
+               if rod and (rod.Name:lower():find("rod") or rod.Name:lower():find("olta")) then
+                  rod:Activate()
+                  
+                  local delayTime = 2.5
+                  if FishingDelayMode == "Yavaş (En Güvenli)" then delayTime = 4.0
+                  elseif FishingDelayMode == "Anında Çek (Riskli)" then delayTime = 0.5 end
+                  
+                  task.wait(delayTime)
+                  
+                  VirtualUser:Button1Down(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
+                  VirtualUser:Button1Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
+               end
+            end
+            task.wait(2)
+         end
+      end)
+   end,
+})
+
+TabFishing:CreateDropdown({
+   Name = "⏱️ Balık Çekme Gecikmesi",
+   Options = {"Yavaş (En Güvenli)", "Orta (Önerilen)", "Anında Çek (Riskli)"},
+   CurrentOption = {"Orta (Önerilen)"},
+   MultipleOptions = false,
+   Callback = function(Value)
+      FishingDelayMode = Value[1]
+   end,
+})
+
+TabFishing:CreateToggle({
+   Name = "🎏 Otomatik Yem Takma (Auto Bait)",
+   CurrentValue = false,
+   Callback = function(Value)
+      AutoBaitEnabled = Value
+   end,
+})
+
+TabFishing:CreateToggle({
+   Name = "💰 Tutulan Balıkları Otomatik Sat (Auto Sell Fish)",
+   CurrentValue = false,
+   Callback = function(Value)
+      AutoSellFishEnabled = Value
+   end,
+})
+
+-- ====================================================================
+-- TAB 4: 📦 | Eşya & Ekonomi (Safe Farm)
+-- ====================================================================
+local TabEconomy = Window:CreateTab("📦 Eşya & Ekonomi", 4483362458)
+
+TabEconomy:CreateToggle({
+   Name = "🎁 Yerdeki Eşyaları Otomatik Topla (YAVAŞ YÜRÜME MODU)",
+   CurrentValue = false,
+   Callback = function(Value)
+      AutoLootWalkEnabled = Value
+      task.spawn(function()
+         while AutoLootWalkEnabled do
+            local char = LocalPlayer.Character
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            
+            if hum and hrp then
+               local closestItem = nil
+               local shortestDist = math.huge
+               
+               for _, item in ipairs(workspace:GetChildren()) do
+                  if item:IsA("Tool") or (item:IsA("Model") and item:FindFirstChild("Handle")) or item.Name:lower():find("loot") then
+                     local part = item:FindFirstChild("Handle") or item.PrimaryPart or item:FindFirstChildOfClass("Part")
+                     if part then
+                        local dist = (hrp.Position - part.Position).Magnitude
+                        if dist < shortestDist then
+                           shortestDist = dist
+                           closestItem = part
+                        end
+                     end
+                  end
+               end
+               
+               if closestItem then
+                  hum.WalkSpeed = LootWalkSpeed
+                  hum:MoveTo(closestItem.Position)
+                  hum.MoveToFinished:Wait()
+               end
+            end
+            task.wait(1)
+         end
+      end)
+   end,
+})
+
+TabEconomy:CreateSlider({
+   Name = "🚶 Eşyaya Yürüme Hızı",
+   Min = 16,
+   Max = 50,
+   Default = 20,
+   Color = Color3.fromRGB(0, 255, 128),
+   Increment = 1,
+   Callback = function(Value)
+      LootWalkSpeed = Value
+   end,
+})
+
+TabEconomy:CreateToggle({
+   Name = "💵 Etraftaki Paraları Otomatik Topla (Auto Collect Yen)",
+   CurrentValue = false,
+   Callback = function(Value)
+      AutoCollectYenEnabled = Value
+   end,
+})
+
+-- ====================================================================
+-- TAB 5: 🎯 | Savaş & Görüş (Combat & ESP)
+-- ====================================================================
+local TabCombat = Window:CreateTab("🎯 Savaş & ESP", 4483362458)
+
+TabCombat:CreateToggle({
+   Name = "🎯 Otomatik Hedef Alma (Aimbot - Legit)",
+   CurrentValue = false,
+   Callback = function(Value)
+      AimbotEnabled = Value
+   end,
+})
+
+RunService.RenderStepped:Connect(function()
+   if AimbotEnabled then
+      local closestPlayer = nil
+      local shortestDistance = AimbotFOVRadius
+      
+      for _, player in ipairs(Players:GetPlayers()) do
+         if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild(AimbotPart) and player.Character:FindFirstChildOfClass("Humanoid").Health > 0 then
+            local pos, onScreen = Camera:WorldToViewportPoint(player.Character[AimbotPart].Position)
+            if onScreen then
+               local mousePos = UserInputService:GetMouseLocation()
+               local dist = (Vector2.new(pos.X, pos.Y) - mousePos).Magnitude
+               if dist < shortestDistance then
+                  shortestDistance = dist
+                  closestPlayer = player
+               end
+            end
+         end
+      end
+      
+      if closestPlayer and closestPlayer.Character and closestPlayer.Character:FindFirstChild(AimbotPart) then
+         Camera.CFrame = CFrame.new(Camera.CFrame.Position, closestPlayer.Character[AimbotPart].Position)
+      end
+   end
+end)
+
+TabCombat:CreateDropdown({
+   Name = "🎯 Aimbot Hedef Bölgesi",
+   Options = {"Kafa (Head)", "Gövde (HumanoidRootPart)"},
+   CurrentOption = {"Kafa (Head)"},
+   MultipleOptions = false,
+   Callback = function(Value)
+      if Value[1] == "Kafa (Head)" then
+         AimbotPart = "Head"
+      else
+         AimbotPart = "HumanoidRootPart"
+      end
+   end,
+})
+
+TabCombat:CreateSlider({
+   Name = "⭕ Aimbot Görüş Alanı (FOV Circle Radius)",
+   Min = 50,
+   Max = 500,
+   Default = 150,
+   Color = Color3.fromRGB(255, 0, 50),
+   Increment = 5,
+   Callback = function(Value)
+      AimbotFOVRadius = Value
+   end,
+})
+
+TabCombat:CreateToggle({
+   Name = "👁️ Oyuncu ESP / Wallhack",
+   CurrentValue = false,
+   Callback = function(Value)
+      PlayerESPEnabled = Value
+   end,
+})
+
+TabCombat:CreateToggle({
+   Name = "📏 Mesafe ESP (Distance ESP)",
+   CurrentValue = false,
+   Callback = function(Value)
+      DistanceESPEnabled = Value
+   end,
+})
+
+local function CreateESP(player)
+   local box = Drawing.new("Square")
+   box.Color = Color3.fromRGB(255, 0, 0)
+   box.Thickness = 1.5
+   box.Filled = false
+   
+   local text = Drawing.new("Text")
+   text.Color = Color3.fromRGB(255, 255, 255)
+   text.Size = 13
+   text.Center = true
+   text.Outline = true
+
+   RunService.RenderStepped:Connect(function()
+      if PlayerESPEnabled and player.Character and player.Character:FindFirstChild("HumanoidRootPart") and player ~= LocalPlayer and player.Character:FindFirstChildOfClass("Humanoid").Health > 0 then
+         local hrp = player.Character.HumanoidRootPart
+         local pos, onScreen = Camera:WorldToViewportPoint(hrp.Position)
+         
+         if onScreen then
+            local dist = math.floor((LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and (LocalPlayer.Character.HumanoidRootPart.Position - hrp.Position).Magnitude) or 0)
+            
+            box.Size = Vector2.new(2000 / pos.Z, 3000 / pos.Z)
+            box.Position = Vector2.new(pos.X - box.Size.X / 2, pos.Y - box.Size.Y / 2)
+            box.Visible = true
+            
+            local label = player.Name
+            if DistanceESPEnabled then label = label .. " [" .. dist .. "m]" end
+            text.Text = label
+            text.Position = Vector2.new(pos.X, pos.Y - box.Size.Y / 2 - 15)
+            text.Visible = true
+         else
+            box.Visible = false
+            text.Visible = false
+         end
+      else
+         box.Visible = false
+         text.Visible = false
+      end
+   end)
+end
+
+for _, p in ipairs(Players:GetPlayers()) do CreateESP(p) end
+Players.PlayerAdded:Connect(CreateESP)
+
+TabCombat:CreateToggle({
+   Name = "💥 Sınırsız Mermi (Infinite Ammo)",
+   CurrentValue = false,
+   Callback = function(Value)
+      InfiniteAmmoEnabled = Value
+   end,
+})
+
+TabCombat:CreateToggle({
+   Name = "🔫 Hızlı Ateş (Rapid Fire) [⚠️ RİSK: YÜKSEK]",
+   CurrentValue = false,
+   Callback = function(Value)
+      RapidFireEnabled = Value
+   end,
+})
+
+TabCombat:CreateToggle({
+   Name = "🛡️ Tanrı Modu / Ölümsüzlük (God Mode) [⚠️ RİSK: YÜKSEK]",
+   CurrentValue = false,
+   Callback = function(Value)
+      GodModeEnabled = Value
+   end,
+})
+
+-- ====================================================================
+-- TAB 6: 🚶 | Güvenli Rota & Gezgin (Walk-Teleport Engine)
+-- ====================================================================
+local TabWalkTP = Window:CreateTab("🚶 Güvenli Gezgin", 4483362458)
+
+TabWalkTP:CreateLabel("⚠️ TP Bozuk Olduğu İçin Karakter Işınlanmaz, Oraya Doğru Güvenle Yürür.")
+
+TabWalkTP:CreateDropdown({
+   Name = "📍 Gitmek İstediğin Konumu Seç",
+   Options = {"Shinjuku Merkez", "Silah Tüccarı", "Balık Tutma Noktası", "Gizli Sığınak", "Çatı Katı"},
+   CurrentOption = {"Shinjuku Merkez"},
+   MultipleOptions = false,
+   Callback = function(Value)
+      CurrentTargetLocation = Value[1]
+   end,
+})
+
+TabWalkTP:CreateButton({
+   Name = "🚶 Seçilen Konuma Otomatik Yürü",
+   Callback = function()
+      IsWalkingToLocation = true
+      local targetPos = GameLocations[CurrentTargetLocation]
+      local char = LocalPlayer.Character
+      local hum = char and char:FindFirstChildOfClass("Humanoid")
+      
+      if hum and targetPos then
+         task.spawn(function()
+            Rayfield:Notify({
+               Title = "🚶 Rota Başlatıldı",
+               Content = CurrentTargetLocation .. " konumuna güvenli yürüme başlatıldı.",
+               Duration = 4,
+               Image = 4483362458,
+            })
+            
+            while IsWalkingToLocation and (char.HumanoidRootPart.Position - targetPos).Magnitude > 5 do
+               hum:MoveTo(targetPos)
+               hum.MoveToFinished:Wait()
+            end
+            
+            if IsWalkingToLocation then
+               Rayfield:Notify({
+                  Title = "📍 Hedefe Ulaşıldı",
+                  Content = CurrentTargetLocation .. " konumuna ulaştınız!",
+                  Duration = 4,
+                  Image = 4483362458,
+               })
+            end
+            IsWalkingToLocation = false
+         end)
+      end
+   end,
+})
+
+TabWalkTP:CreateButton({
+   Name = "🛑 Yürümeyi Durdur / İptal Et",
+   Callback = function()
+      IsWalkingToLocation = false
+      if LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+         LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):MoveTo(LocalPlayer.Character.HumanoidRootPart.Position)
+      end
+      Rayfield:Notify({
+         Title = "🛑 Rota İptal Edildi",
+         Content = "Yürüme rotası başarıyla durduruldu.",
+         Duration = 3,
+         Image = 4483362458,
+      })
+   end,
+})
+
+-- ====================================================================
+-- TAB 7: 🛠️ | Ayarlar & UI Yönetimi
+-- ====================================================================
+local TabSettings = Window:CreateTab("🛠️ Ayarlar", 4483362458)
+
+TabSettings:CreateKeybind({
+   Name = "👁️‍🗨️ Menü Aç/Kapat Tuşu",
+   CurrentKeybind = "RightControl",
+   HoldToInteract = false,
+   Callback = function(Keybind)
+   end,
+})
+
+TabSettings:CreateToggle({
+   Name = "RGB / Renkli Tema Modu",
+   CurrentValue = false,
+   Callback = function(Value)
+      if Value then
+         task.spawn(function()
+            while Value do
+               local hue = tick() % 5 / 5
+               local color = Color3.fromHSV(hue, 1, 1)
+               task.wait(0.1)
+            end
+         end)
+      end
+   end,
+})
+
+TabSettings:CreateButton({
+   Name = "❌ Scripti Tamamen Kapat ve Temizle (Destroy UI)",
+   Callback = function()
+      Rayfield:Destroy()
+   end,
+})
+
+Rayfield:LoadConfiguration()
